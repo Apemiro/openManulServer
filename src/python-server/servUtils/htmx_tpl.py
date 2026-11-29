@@ -144,6 +144,7 @@ def fmt_info(indv, zoos, lang):
         </div>
         {links_div}
     </section>
+    <a class="switch" title="Tree" onclick="location.replace(location.href.replace('view', 'tree'))"><i class="fa fa-sitemap"></i></a>
     """
     return(htmx)
 
@@ -181,6 +182,7 @@ def fmt_tree(nodes, links, manuls, lang):
     {path_doms}
     </svg>
     </div>
+    <a class="switch" title="View" onclick="location.replace(location.href.replace('tree', 'view'))"><i class="fa fa-id-card"></i></a>
     """
     return(htmx)
 

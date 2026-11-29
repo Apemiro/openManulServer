@@ -134,9 +134,9 @@ def fmt_info(indv, zoos, lang):
             <img src="/image/manul/{indv.get("ImgID","")}.png" alt="">
             <span>图源：</span><a href="{escape(indv.get("ImgLink",""))}">{indv.get("ImgAuthor","")}</a>
         </div>
-		<a class="bm" name="{indv["ID"]}">
+        <a class="bm" name="{indv["ID"]}">
         <div class="info-detail">{__auto_lang(indv.get("info",{"_":""}), lang)}</div>
-		</a>
+        </a>
         {residents_div}
         <div class="info-relats" hx-get="/tree/{indv["ID"]}" hx-trigger="load" hx-target="this">
         </div>
@@ -160,6 +160,7 @@ def fmt_tree(nodes, links, manuls, lang):
         section = fmt_card(indv, "tree", lang)
         section = section.replace("""<section class="card">""", f"""<section class="card" style="--x:{x};--y:{y};">""")
         sections.append(section)
+    section_doms = "\n".join(sections)
     
     paths = []
     for link in links:
@@ -171,12 +172,13 @@ def fmt_tree(nodes, links, manuls, lang):
         yd = 1 if y1>y0 else -1 if y1<y0 else 0
         path = f"""<path d="M{x0},{y0} L{x0},{yh-yd*rr} Q{x0},{yh},{x0+xd*rr},{yh} L{x1-xd*rr},{yh} Q{x1},{yh},{x1},{yh+yd*rr} L{x1},{y1}"></path>"""
         paths.append(path)
+    path_doms = "\n".join(paths)
     
     htmx = f"""
     <div class="treeview" style="--ncol:{ncol};--nrow:{nrow};">
-    {"\n".join(sections)}
+    {section_doms}
     <svg viewbox="-0.5 -0.5 {ncol} {nrow}">
-    {"\n".join(paths)}
+    {path_doms}
     </svg>
     </div>
     """

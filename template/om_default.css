@@ -133,7 +133,7 @@ header nav li.nav-dropdown > details > summary
     height: 100%;
     min-width: 6em;
     box-sizing: border-box;
-    font-size: 0.875em;
+    padding-inline: 1em;
     color: var(--theme-white);
     white-space: nowrap;
     cursor: pointer;

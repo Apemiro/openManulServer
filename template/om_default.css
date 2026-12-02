@@ -778,9 +778,9 @@ div.treeview svg path
 }
 article a.switch
 {
-    position: absolute;
+    position: fixed;
     left: calc(100dvw - 3em);
-    bottom: 1em;
+    top: calc(100dvh - 3em);
     width: 2em;
     height: 2em;
     font-size: 1.2rem;

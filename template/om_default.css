@@ -780,7 +780,7 @@ article a.switch
 {
     position: fixed;
     left: calc(100dvw - 3em);
-    top: calc(100dvh - 3em);
+    top: calc(100dvh - 4.25em);
     width: 2em;
     height: 2em;
     font-size: 1.2rem;

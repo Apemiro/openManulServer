@@ -56,20 +56,6 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
             except:
                 self.send_error(404, "Reference not found")
                 return
-        elif _split_path[0] == "individuals":
-            '''/individuals'''
-            related_to = _querys.get("related_to", [None])[0]
-            if related_to:
-                print("individuals", related_to)
-                manuls = om_database.getIndividualsRelatedTo(related_to).values()
-            else:
-                print("individuals", "-all")
-                manuls = om_database.getIndividuals().values()
-            manul_sections = []
-            for manul in manuls:
-                manul_section = hx.fmt_card(manul, "view", "zh")
-                manul_sections.append(manul_section)
-            html_snippet = "".join(manul_sections)
         elif _split_path[0] == "gallery":
             '''/gallery/{ID}'''
             id = _querys.get("id", [None])[0]
@@ -85,16 +71,6 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 image_sections.append(image_section)
             html_snippet = "".join(image_sections)
         
-        elif _split_path[0] == "individual":
-            manul_id = _split_path[1] if len(_split_path)>1 else None
-            manul = om_database.getIndividualByID(manul_id)
-            if manul:
-                print("individual", manul["ID"])
-                zoos = om_database.getZoos()
-                html_snippet = hx.fmt_info(manul, zoos, "zh")
-            else:
-                print("individual", "ID not found")
-                html_snippet = f"<p>ID {manul_id} not found.</p>"
         elif _split_path[0] == "nav":
             nav_title = _split_path[1] if len(_split_path)>1 else "zoo"
             if nav_title == "manul":
@@ -118,6 +94,28 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                         html_snippet = hx.fmt_tree(nodes, links, om_database.manuls, "zh")
                     else:
                         html_snippet = "<p>please select an individual.</p>"
+                elif tab == "view":
+                    manul = om_database.getIndividualByID(param)
+                    if manul:
+                        print("view", manul["ID"])
+                        zoos = om_database.getZoos()
+                        html_snippet = hx.fmt_info(manul, zoos, "zh")
+                    else:
+                        print("view", "ID not found")
+                        html_snippet = f"<p>ID {param} not found.</p>"
+                elif tab == "list":
+                    related_to = _querys.get("related_to", [None])[0]
+                    if related_to:
+                        print("list", related_to)
+                        manuls = om_database.getIndividualsRelatedTo(related_to).values()
+                    else:
+                        print("list", "-all")
+                        manuls = om_database.getIndividuals().values()
+                    manul_sections = []
+                    for manul in manuls:
+                        manul_section = hx.fmt_card(manul, "view", "zh")
+                        manul_sections.append(manul_section)
+                    html_snippet = "".join(manul_sections)
                 else:
                     super().do_GET()
                     return
@@ -129,7 +127,7 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 html_snippet = html_snippet.replace("[[tab_title]]", tab.title())
                 if tab == "view":
                     html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav/manul/view")
-                    html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/individual/{param}")
+                    html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/view/{param}")
                 if tab == "tree":
                     html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav/manul/tree")
                     html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/tree/{param}")
@@ -138,7 +136,7 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 else:
                     #list
                     html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav")
-                    html_snippet = html_snippet.replace("[[article_htmx_url]]", "/individuals")
+                    html_snippet = html_snippet.replace("[[article_htmx_url]]", "/list")
         else:
             if _is_htmx:
                 print("otherwise", "htmx")
@@ -146,7 +144,7 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 self.send_response(404)
             else:
                 print("otherwise", "page")
-                if re.search("\.html?$", _split_path[-1].lower()):
+                if re.search("""\.html?$""", _split_path[-1].lower()):
                     self.path = "/individuals.html"
                 super().do_GET()
                 return

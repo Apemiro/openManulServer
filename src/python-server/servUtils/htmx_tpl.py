@@ -1,5 +1,8 @@
 # -*- coding: UTF-8 -*-
+import re
 from html import escape
+
+regexpr_year = re.compile(r"^((~/)?)([0-9\.QS\?]+)((/?~)?)$")
 
 def __auto_lang(desc, lang):
     if type(desc)==str:
@@ -12,17 +15,31 @@ def __auto_lang(desc, lang):
     else:
         raise Exception(f"language format error: dict or str expected but {type(desc)} found")
         
-def __lifetime(desc):
-    if 'year_1' in desc:
-        if 'year_2' in desc:
-            return(f"{desc['year_1']} - {desc['year_2']}")
+def __lifetime(desc, lang):
+    year_texts = desc.get('year_1', "?"), desc.get('year_2', "")
+    translated = []
+    for year in year_texts:
+        search = regexpr_year.search(year)
+        if search:
+            grps =  search.groups()
+            if '~/' in grps:
+                translated.append("before %s"%(grps[2],))
+            elif '/~' in grps:
+                translated.append("after %s"%(grps[2],))
+            elif '~' in grps:
+                translated.append("about %s"%(grps[2],))
+            else:
+                translated.append(grps[2])
         else:
-            return(f"{desc['year_1']} - ")
+            translated.append(year)
+    if translated[0]=="?" and year_texts[1]=="":
+        result = ""
     else:
-        if 'year_2' in desc:
-            return(f"? - {desc['year_2']}")
-        else:
-            return(f"")
+        result = " - ".join(translated)
+    season_and_quarter = {'.S1': ' spring', '.S2': ' summer', '.S3': ' fall', '.S4': ' winter', \
+                          '.Q1': ' 1st quarter', '.Q2': ' 2nd quarter', '.Q3': ' 3rd quarter', '.Q4': ' 4th quarter'}
+    result = re.sub(r'\.[SQ][1-4]', lambda x: season_and_quarter[x.group(0)], result)
+    return(result)
 
 def fmt_card(indv, tab, lang):
     if "name" not in indv: raise Exception(f"""manul ID: {indv["ID"]} has no name.""")
@@ -34,7 +51,7 @@ def fmt_card(indv, tab, lang):
                     <img class="card-image" src="/image/manul/{indv.get("ImgID","")}.png" alt="">
                     <div class="card-overlay">
                         <h2 class="card-title">{__auto_lang(indv["name"], lang)}</h2>
-                        <p class="card-description">{__lifetime(indv)}</p>
+                        <p class="card-description">{__lifetime(indv, lang)}</p>
                     </div>
                 </div>
                 <div class="card-face card-back">
@@ -99,7 +116,8 @@ def fmt_info(indv, zoos, lang):
                 if zooID not in zoos:
                     raise Exception(u"Zoo ID Not Found.")
                 zoo_name = __auto_lang(zoos[zooID]["name"], lang)
-                residents_ul.append(f"""<li><a class="info-zoo"><span>{zoo_name}</span><span>{place["time"]}</span></a></li>""") #zoos[zooID] needed
+                duration = __lifetime(dict(zip(["year_1", "year_2"], place["time"].split("-"))), lang)
+                residents_ul.append(f"""<li><a class="info-zoo"><span>{zoo_name}</span><span>{duration}</span></a></li>""") #zoos[zooID] needed
             else:
                 pass
         residents_div = f"""
@@ -128,7 +146,7 @@ def fmt_info(indv, zoos, lang):
     htmx = f"""
     <section class="info">
         <h2 class="info-title">{__auto_lang(indv["name"], lang)}</h2>
-        <p class="info-year">{__lifetime(indv)}</p>
+        <p class="info-year">{__lifetime(indv, lang)}</p>
         {alias_div}
         <div class="info-image">
             <img src="/image/manul/{indv.get("ImgID","")}.png" alt="">

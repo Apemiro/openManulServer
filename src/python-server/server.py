@@ -24,11 +24,16 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
         print(_split_path)
         
         # css, js
-        if self.path.endswith((".js", ".css")):
+        if self.path.endswith((".js", ".css", "json")):
             super().do_GET()
             return
         
-        # img & ref
+        elif _split_path[0] == "globe.html":
+                print("globe", "test")
+                super().do_GET()
+                return
+        
+        # keywords
         if _split_path[0] == "image":
             '''image/manul/{imgID}'''
             pic_path = "/".join([om_data_dir, "data", "individuals", _split_path[1], "image", _split_path[2]])
@@ -60,6 +65,29 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 return
             except:
                 self.send_error(404, "Reference not found")
+                return
+        elif _split_path[0] == "data":
+            data_entry = _split_path[1]
+            print("data", data_entry)
+            if data_entry == "zoos":
+                '''data/zoos'''
+                zoo_list = []
+                for zoo in om_database.zoos:
+                    z = om_database.zoos[zoo]
+                    zid = z.get("ID")
+                    lat = z.get("lat")
+                    lng = z.get("lng")
+                    if lat and lng:
+                        zoo_list.append([zid, lat, lng])
+                content = str(zoo_list).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
+            else:
+                self.send_error(404, "Data not found")
                 return
         
         # redirect
@@ -114,6 +142,13 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 print("nav", "zoo")
                 zoos = om_database.getZoos().values()
                 html_snippet = hx.fmt_zoo_filter(zoos, _lang)
+        elif _split_path[0] == "globe":
+            globe_title = _split_path[1] if len(_split_path)>1 else "markers"
+            if globe_title == "markers":
+                zoos = om_database.getZoos().values()
+                html_snippet = hx.fmt_zoo_markers(zoos, _lang)
+            else:
+                html_snippet = ""
         elif _split_path[0] in ('list', 'view', 'tree', 'map', 'timeline'):
             if _is_htmx:
                 print(_split_path[0], "htmx")

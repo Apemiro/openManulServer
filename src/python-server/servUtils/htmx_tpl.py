@@ -244,3 +244,20 @@ def fmt_indiv_nav(manuls, tab, lang):
         </details>
         """)
     return("\n".join(li_group_doms))
+
+def fmt_zoo_markers(zoos, lang):
+    zoo_markers = []
+    for zoo in zoos:
+        zoo_name = __auto_lang(zoo["name"], lang)
+        zoo_lat = zoo.get("lat")
+        zoo_lng = zoo.get("lng")
+        zoo_marker = f"""
+        <div class="marker" lat={zoo_lat} lng={zoo_lng}>
+            <button class="marker-btn">
+            {zoo_name}
+            </button>
+        </div>
+        """
+        if zoo_lat and zoo_lng:
+            zoo_markers.append(zoo_marker)
+    return("\n".join(zoo_markers))

@@ -1,0 +1,136 @@
+canvas.globe
+{
+	display: block; 
+	width: 100%; 
+	height: 100%; 
+	cursor: grab;
+	margin: -1em;
+}
+canvas.globe:active
+{
+	cursor: grabbing;
+}
+article:has(> canvas.globe)
+{
+    display: block;
+}
+
+/* --- 标注点样式 --- */
+#markers-container
+{
+	position: absolute;
+	top: 0; 
+	width: 100%; 
+	height: 100%;
+	pointer-events: none;
+	overflow: hidden;
+}
+.marker
+{
+	position: absolute;
+	pointer-events: auto;
+	transform: translate(-50%, -100%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	will-change: transform, left, top;
+}
+.marker-btn
+{
+	background: #3a6ea5;
+	color: #fff;
+	border: 2px solid #8ab4f8;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
+	cursor: pointer;
+    overflow: visible;
+    word-break: keep-all;
+    text-align: center;
+    white-space: nowrap;
+	box-shadow: 0 0 10px rgba(58,110,165,0.8);
+	transition: transform 0.2s, background 0.2s;
+}
+.marker-btn:hover
+{
+	transform: scale(1.2);
+	background: #8ab4f8;
+}
+.marker::after
+{
+	content: '';
+	position: absolute;
+	bottom: -6px;
+	border-width: 6px 6px 0;
+	border-style: solid;
+	border-color: #8ab4f8 transparent transparent transparent;
+}
+.marker.hidden
+{
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* --- htmx 弹窗样式 --- */
+#popup-container
+{
+	position: absolute;
+	top: 20px; 
+	right: 20px;
+	width: 320px;
+	z-index: 1000;
+}
+.zoo-card
+{
+	background: rgba(30, 30, 30, 0.95);
+	border: 1px solid #3a6ea5;
+	border-radius: 12px;
+	padding: 20px;
+	color: #eee;
+	box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+	animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn
+{
+	from
+	{
+		transform: translateX(20px); 
+		opacity: 0;
+	}
+	to
+	{
+		transform: translateX(0); 
+		opacity: 1;
+	}
+}
+.zoo-card h3
+{
+	margin: 0 0 10px 0; 
+	color: #8ab4f8;
+}
+.zoo-card p
+{
+	margin: 4px 0; 
+	font-size: 13px; 
+	color: #aaa;
+}
+.zoo-card a
+{
+	display: inline-block; 
+	margin-top: 12px; 
+	color: #fff; 
+	text-decoration: none; 
+	background: #3a6ea5; 
+	padding: 6px 12px; 
+	border-radius: 6px;
+}
+.close-btn
+{
+	float: right; 
+	cursor: pointer; 
+	color: #888;
+}
+.close-btn:hover
+{
+	color: #fff;
+}

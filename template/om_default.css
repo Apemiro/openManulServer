@@ -35,7 +35,7 @@ header
     clear: both;
     white-space: nowrap;
     box-shadow: 0 0.125em 0.375em var(--theme-transparent-60);
-    z-index: 2;
+    z-index: 100;
     display: flex;
     align-items: center;
     gap: 1em;

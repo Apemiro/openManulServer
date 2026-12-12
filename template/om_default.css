@@ -394,6 +394,7 @@ aside nav li a:focus-visible {
 article
 {
     display: grid;
+    position: relative;
     grid-template-columns: repeat(auto-fit, minmax(16em, 16em));
     flex-wrap: wrap;
     gap: 1em;

@@ -4,38 +4,37 @@ function run_globe() {
     var canvas = document.getElementById('globe');
 
     // ==========================================
-    // 1. 样例数据 & 模拟后端 (纯前端演示用)
+    // 1. 实际数据加载 & 模拟后端
     // ==========================================
-    var zoos = [
-        { ID: 'Xi-Ning', lat: 36.6276, lng: 101.736, name: { en: 'Xining Wildlife Park', zh: '西宁野生动物园' }, zoo_site: 'https://space.bilibili.com/525328268' },
-        { ID: 'NSKZOO', lat: 55.0552, lng: 82.879, name: { en: 'Novosibirsk Zoo', ru: 'Новосибирский зоопарк', zh: '新西伯利亚动物园' }, zoo_site: 'https://zoonovosib.ru' },
-        { ID: 'Moscow', lat: 55.7611, lng: 37.5783, name: { en: 'Moscow Zoo', ru: 'Московский зоопарк', zh: '莫斯科动物园' }, zoo_site: 'https://www.moscowzoo.ru' }
-    ];
+    // 从服务端 /data/zoos 获取：[['Xi-Ning', 36.6276, 101.736], ...]
+    // 先声明空数组，等数据加载后再填充
+    var zoos = [];
 
-    // 拦截 htmx 的请求，用前端 JS 直接返回 HTML，不需要真实后端
-    document.body.addEventListener('htmx:beforeRequest', function(evt) {
-        if (evt.detail.path === '/get-zoo-details') {
-            evt.preventDefault(); 
-            var zooId = evt.detail.parameters.zooId;
-            var zoo = zoos.find(z => z.ID === zooId);
-            if (zoo) {
-                var html = '<div class="zoo-card">' +
-                    '<span class="close-btn" onclick="document.getElementById(\'popup-container\').innerHTML = \'\'">✕</span>' +
-                    '<h3>' + zoo.name.zh + '</h3>' +
-                    '<p>' + zoo.name.en + '</p>' +
-                    (zoo.name.ru ? '<p>' + zoo.name.ru + '</p>' : '') +
-                    '<p>经度: ' + zoo.lng + ', 纬度: ' + zoo.lat + '</p>' +
-                    '<a href="' + zoo.zoo_site + '" target="_blank">访问官网</a>' +
-                '</div>';
-                document.getElementById('popup-container').innerHTML = html;
-            }
+    // 异步加载实际数据，完成后初始化标注点
+    async function loadZooData() {
+        try {
+            var response = await fetch('/data/zoos');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            var rawData = await response.json();
+            // 将 [ID, lat, lng] 格式转为对象
+            zoos = rawData.map(function(row) {
+                return {
+                    ID: row[0],
+                    lat: row[1],
+                    lng: row[2]
+                    // name 和 zoo_site 由服务端详情接口提供
+                };
+            });
+        } catch (err) {
+            console.error('加载动物园数据失败:', err);
+            zoos = [];
         }
-    });
+    }
 
     var gl = canvas.getContext('webgl', { antialias: true, alpha: false });
     if (!gl) return;
 
-    var rotX = 0.3, rotY = 0.5, scale = 1.0;
+    var rotX = 1.2, rotY = -1.5, scale = 1.0;
     var isDragging = false, lastX = 0, lastY = 0;
 
     var program, aPos, aNormal, aColor;
@@ -65,9 +64,10 @@ function run_globe() {
         'varying vec3 vColor;',
         'uniform vec3 uLightDir;',
         'void main() {',
-        '  float ndotl = max(0.0, dot(vNormal, uLightDir));',
-        '  float shade = 0.5 + 0.5 * ndotl;',
-        '  gl_FragColor = vec4(vColor * shade, 1.0);',
+        //'  float ndotl = max(0.0, dot(vNormal, uLightDir));',
+        //'  float shade = 0.5 + 0.5 * ndotl;',
+        //'  gl_FragColor = vec4(vColor * shade, 1.0);',
+        'gl_FragColor = vec4(vColor, 1.0);',
         '}'
     ].join('\n');
 
@@ -172,6 +172,7 @@ function run_globe() {
         requestAnimationFrame(animate);
     }
 
+    var popup_container = document.querySelector('#popup-container');
     // --- 交互 (重新校准拖拽方向) ---
     canvas.addEventListener('mousedown', function (e) {
         isDragging = true; lastX = e.clientX; lastY = e.clientY;
@@ -179,15 +180,16 @@ function run_globe() {
     });
     window.addEventListener('mousemove', function (e) {
         if (!isDragging) return;
+        popup_container.innerHTML = "";
+        
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-    
+        
         // 标准拖拽手感：
         // 鼠标向右拉，球体被向右拨动（所以经度逆向旋转）
         // 鼠标向下拉，球体向下转（纬度正向旋转）
         rotY += dx * 0.01 / scale**0.5 / 4.0;
         rotX += dy * 0.01 / scale**0.5 / 4.0;
-    
         
         // 限制纬度，防止翻转到极点
         rotX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, rotX));
@@ -196,12 +198,16 @@ function run_globe() {
         isDragging = false; 
         canvas.style.cursor = 'grab';
     });
-  
-    canvas.addEventListener('wheel', function (e) {
+    
+    var marker_container = document.querySelector('div#markers-container');
+    function handleWheel(e) {
         e.preventDefault();
         scale *= e.deltaY > 0 ? 0.9 : 1.1;
         scale = Math.max(0.5, Math.min(2.7, scale));
-    }, { passive: false });
+        marker_container.setAttribute("labelled", scale>1.8);
+    }
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    marker_container.addEventListener('wheel', handleWheel, { passive: false });
   
     // ==========================================
     // 2. 标注点渲染逻辑
@@ -209,42 +215,27 @@ function run_globe() {
     var markerContainer = document.getElementById('markers-container');
     var markerElements = [];
 
+    // 从 DOM 读取 htmx 渲染好的 .marker，计算 pos3D 并注册到 markerElements
     function initMarkers() {
-        zoos.forEach(function(zoo) {
-            // 将经纬度转换为 3D 坐标（与 WebGL 中的球体坐标系一致）
-			// let _zid = zoo[0]; //zoo.ID
-			// let _lat = zoo[1]; //zoo.lat
-			// let _lng = zoo[2]; //zoo.lng
-			let _zid = zoo.ID
-			let _lat = zoo.lat
-			let _lng = zoo.lng
-			
-            var la = _lat * Math.PI / 180;
-            var lo = _lng * Math.PI / 180;
+        markerElements = [];
+        var els = markerContainer.querySelectorAll('.marker');
+        els.forEach(function(el) {
+            var lat = parseFloat(el.getAttribute('lat'));
+            var lng = parseFloat(el.getAttribute('lng'));
+            if (isNaN(lat) || isNaN(lng)) return;
+
+            var la = lat * Math.PI / 180;
+            var lo = lng * Math.PI / 180;
             var cl = Math.cos(la);
             var pos3D = {
                 x: cl * Math.sin(lo),
                 y: Math.sin(la),
                 z: cl * Math.cos(lo)
             };
-
-            var el = document.createElement('div');
-            el.className = 'marker hidden';
-
-            var btn = document.createElement('button');
-            btn.className = 'marker-btn';
-            btn.innerHTML = '●';
-            // 【htmx 核心】让 htmx 发起请求并渲染弹窗
-            btn.setAttribute('hx-get', '/get-zoo-details?zooId=' + _zid);
-            btn.setAttribute('hx-target', '#popup-container');
-            btn.setAttribute('hx-swap', 'innerHTML');
-
-            el.appendChild(btn);
-            markerContainer.appendChild(el);
+            el.classList.add('hidden'); // 初始隐藏，等 updateMarkers 判断正背面
             markerElements.push({ el: el, pos3D: pos3D });
         });
-
-    htmx.process(markerContainer); // 激活动态插入的 htmx 属性
+        htmx.process(markerContainer); // 激活 htmx 插入的按钮属性
     }
   
     function updateMarkers() {
@@ -291,7 +282,7 @@ function run_globe() {
     async function loadExternalData() {
 
         try {
-            var response = await fetch('./resource/h3_l2.json');
+            var response = await fetch('/resource/h3_l2.json');
             if (!response.ok) throw new Error('HTTP ' + response.status);
 
             var jsonData = await response.json();
@@ -309,8 +300,8 @@ function run_globe() {
             let items = jsonData.h3;
 
             for (const item of items) {
-                var cellId = item[0];
-                var color = palette[item[3]] || [0.5, 0.5, 0.5];
+                var cellId = item[0].padEnd(15,"f");
+                var color = palette[item[1]] || [0.5, 0.5, 0.5];
 
                 // 修复：H3 地图通常将经度向右递增作为 X 轴正向。
                 // 但 WebGL 默认 X 轴向右，如果我们使用 sin(lng)，东经会跑到左边。
@@ -382,6 +373,11 @@ function run_globe() {
     initGL();
     resize();
     loadExternalData();
-    initMarkers(); // 初始化点位标注
+    // htmx 把 /{lang}/globe/markers 内容换进 #markers-container 后，再初始化
+    markerContainer.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.target === markerContainer) {
+            initMarkers();
+        }
+    });
     animate();
 }

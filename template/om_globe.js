@@ -204,7 +204,7 @@ function run_globe() {
         e.preventDefault();
         scale *= e.deltaY > 0 ? 0.9 : 1.1;
         scale = Math.max(0.5, Math.min(2.7, scale));
-        marker_container.setAttribute("labelled", scale>1.8);
+        marker_container.setAttribute("labelled", scale>1.5);
     }
     canvas.addEventListener('wheel', handleWheel, { passive: false });
     marker_container.addEventListener('wheel', handleWheel, { passive: false });

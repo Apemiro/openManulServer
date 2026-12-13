@@ -34,7 +34,7 @@ article:has(> canvas.globe)
 .marker
 {
     position: absolute;
-    pointer-events: auto;
+    pointer-events: none;
     transform: translate(-50%, -100%);
     display: flex;
     z-index: 2;
@@ -45,6 +45,7 @@ article:has(> canvas.globe)
 .marker-btn
 {
     background: var(--theme-marker-fill);
+    pointer-events: auto;
     color: #fff;
     border: 3px solid var(--theme-marker-stroke);
     border-radius: 50%;
@@ -84,13 +85,23 @@ article:has(> canvas.globe)
     font-size: 0.7em;
     color: var(--theme-dark);
     visibility: hidden;
-    text-shadow: 
+    text-shadow:
         -1px -1px 0 #fff,  1px -1px 0 #fff,
         -1px  1px 0 #fff,  1px  1px 0 #fff,
         -1px  0   0 #fff,  1px  0   0 #fff,
          0   -1px 0 #fff,  0    1px 0 #fff;
 }
-#markers-container[labelled="true"] a {
+#markers-container .marker:has(.marker-btn:hover)
+{
+    z-index: 9;
+}
+#markers-container .marker:has(.marker-btn:hover) a
+{
+    color: var(--theme-marker-stroke);
+    visibility: visible;
+}
+#markers-container[labelled="true"] a
+{
     visibility: visible;
 }
 /* --- htmx 弹窗样式 --- */

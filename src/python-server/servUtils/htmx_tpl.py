@@ -250,7 +250,7 @@ def fmt_indiv_nav(manuls, tab, lang):
     for group_title in sorted_title:
         li_list_dom = "\n".join(li_group[group_title])
         li_group_doms.append(f"""
-        <details class="nav-group" open>
+        <details class="nav-group">
             <summary>
                 <h2>{group_title}</h2>
             </summary>

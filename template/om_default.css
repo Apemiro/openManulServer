@@ -245,11 +245,16 @@ aside[vis="hidden"]
 }
 aside nav
 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
     height: 100%;
     overflow-y: auto;
     box-sizing: border-box;
     font-size: 0.75em;
     letter-spacing: 0.05em;
+    padding: 1em;
 }
 aside nav ul
 {
@@ -257,9 +262,14 @@ aside nav ul
     margin: 0.25em 0.5em 0.5em;
     padding: 0;
 }
-aside nav .nav-group
+aside nav details
 {
     margin-bottom: 0.25em;
+    width: 15%;
+}
+aside nav details:has(ul.zoo-filter)
+{
+    width: 100%;
 }
 aside nav summary
 {
@@ -269,6 +279,7 @@ aside nav summary
     padding: 0.5em 1em;
     cursor: pointer;
     user-select: none;
+    -webkit-user-select: none;
     list-style: none;
     border-radius: 0.25em;
     transition: background-color 0.2s ease;
@@ -325,9 +336,9 @@ aside nav .toggle-icon
     color: var(--theme-dark);
     transition: transform 0.3s ease, color 0.2s ease;
 }
-aside nav details:first-child
+aside nav details[open]
 {
-    margin-top: 0.5em;
+    width: 100% !important;
 }
 aside nav details[open] .toggle-icon
 {
@@ -342,6 +353,7 @@ aside nav .collapsible-wrapper
 aside nav details[open] .collapsible-wrapper
 {
     grid-template-rows: 1fr;
+    border-block: 1px solid var(--theme-dark);
 }
 aside nav .collapsible-wrapper > *
 {

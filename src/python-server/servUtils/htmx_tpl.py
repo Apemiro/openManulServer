@@ -262,3 +262,33 @@ def fmt_indiv_nav(manuls, tab, lang):
         </details>
         """)
     return("\n".join(li_group_doms))
+
+def fmt_map(lang):
+    return(f"""
+    <canvas class="globe" id="globe"></canvas>
+    <div id="markers-container" hx-get="/{lang}/globe/markers" hx-trigger="load" hx-target="this"></div>
+    <div id="popup-container"></div>
+    <script defer>run_globe();</script>
+    """)
+
+def fmt_zoo_markers(zoos, lang):
+    zoo_markers = []
+    for zoo in zoos:
+        zoo_name = __auto_lang(zoo["name"], lang)
+        zoo_lat = zoo.get("lat")
+        zoo_lng = zoo.get("lng")
+        zoo_id = zoo.get("ID")
+        zoo_marker = f"""
+        <div class="marker" lat={zoo_lat} lng={zoo_lng}>
+            <a>{zoo_name}</a>
+            <button class="marker-btn" hx-get="/{lang}/zoo/{zoo_id}" hx-target="#popup-container" hx-swap="innerHTML" />
+        </div>
+        """
+        if zoo_lat and zoo_lng:
+            zoo_markers.append(zoo_marker)
+    return("\n".join(zoo_markers))
+
+def fmt_zoo_info(zoo, lang):
+    return(f"""
+    <a href={escape(zoo.get("zoo_site",""))}>{__auto_lang(zoo["name"], lang)}</a>
+    """)

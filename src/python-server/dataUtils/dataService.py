@@ -137,3 +137,6 @@ class OpenManulDataService:
         
     def getZoos(self, filter=""):
         return self.zoos
+        
+    def getZooByID(self, id):
+        return self.zoos.get(id, None)

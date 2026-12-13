@@ -2,6 +2,7 @@
 import os
 import sys
 import re
+import json
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 import servUtils.htmx_tpl as hx
@@ -24,11 +25,15 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
         print(_split_path)
         
         # css, js
-        if self.path.endswith((".js", ".css")):
+        if self.path.endswith((".js", ".css", "json", ".icon")):
+            super().do_GET()
+            return
+        elif _split_path[0] == "globe.html":
+            print("globe", "test")
             super().do_GET()
             return
         
-        # img & ref
+        # keywords
         if _split_path[0] == "image":
             '''image/manul/{imgID}'''
             pic_path = "/".join([om_data_dir, "data", "individuals", _split_path[1], "image", _split_path[2]])
@@ -60,6 +65,29 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 return
             except:
                 self.send_error(404, "Reference not found")
+                return
+        elif _split_path[0] == "data":
+            data_entry = _split_path[1]
+            print("data", data_entry)
+            if data_entry == "zoos":
+                '''data/zoos'''
+                zoo_list = []
+                for zoo in om_database.zoos:
+                    z = om_database.zoos[zoo]
+                    zid = z.get("ID")
+                    lat = z.get("lat")
+                    lng = z.get("lng")
+                    if lat and lng:
+                        zoo_list.append([zid, lat, lng])
+                content = json.dumps(zoo_list).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
+            else:
+                self.send_error(404, "Data not found")
                 return
         
         # redirect
@@ -114,7 +142,14 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 print("nav", "zoo")
                 zoos = om_database.getZoos().values()
                 html_snippet = hx.fmt_zoo_filter(zoos, _lang)
-        elif _split_path[0] in ('list', 'view', 'tree', 'map', 'timeline'):
+        elif _split_path[0] == "globe":
+            globe_title = _split_path[1] if len(_split_path)>1 else "markers"
+            if globe_title == "markers":
+                zoos = om_database.getZoos().values()
+                html_snippet = hx.fmt_zoo_markers(zoos, _lang)
+            else:
+                html_snippet = ""
+        elif _split_path[0] in ('list', 'view', 'tree', 'map', 'zoo', 'timeline'):
             if _is_htmx:
                 print(_split_path[0], "htmx")
                 tab = _split_path[0]
@@ -153,6 +188,17 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                         manul_section = hx.fmt_card(manul, "view", _lang)
                         manul_sections.append(manul_section)
                     html_snippet = "".join(manul_sections)
+                elif tab == "map":
+                    html_snippet = hx.fmt_map(_lang)
+                elif tab == "zoo":
+                    zoo = om_database.getZooByID(param)
+                    if zoo:
+                        print("zoo", zoo["ID"])
+                        zoos = om_database.getZoos()
+                        html_snippet = hx.fmt_zoo_info(zoo, _lang)
+                    else:
+                        print("zoo", "ID not found") 
+                        html_snippet = f"<p>ID {param} not found.</p>"
                 else:
                     super().do_GET()
                     return
@@ -166,10 +212,16 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 if tab == "view":
                     html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav/manul/view")
                     html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/view/{param}")
-                if tab == "tree":
+                elif tab == "tree":
                     html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav/manul/tree")
                     html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/tree/{param}")
-                elif tab in ('map', 'timeline'):
+                elif tab == "map":
+                    html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav")
+                    html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/map")
+                elif tab == "zoo":
+                    html_snippet = html_snippet.replace("[[aside_htmx_url]]", "/nav")
+                    html_snippet = html_snippet.replace("[[article_htmx_url]]", f"/zoo/{param}")
+                elif tab == 'timeline':
                     html_snippet = f"<p>This is {tab} page</p>"
                 else:
                     #list

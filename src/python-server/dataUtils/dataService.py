@@ -1,6 +1,7 @@
 # -*- coding: UTF-8 -*-
 import json
 import yaml
+from jsonschema import validate
 from . import tree
 
 class OpenManulDataService:
@@ -9,16 +10,24 @@ class OpenManulDataService:
         self.zoos = {}
         
         filename = "/".join([path, "data", "zoo", "names.yaml"])
+        schema_f = "/".join([path, "schema", "zoo", "names.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             zoos = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=zoos, schema=schema)
             for zoo in zoos:
                 zoo_id = zoo["ID"]
                 if zoo_id in self.zoos: raise Exception(f"repeated zoo ID: {zoo_id}")
                 self.zoos[zoo_id] = zoo
         
         filename = "/".join([path, "data", "zoo", "information.yaml"])
+        schema_f = "/".join([path, "schema", "zoo", "information.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             zoo_infos = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=zoo_infos, schema=schema)
             for zoo_info in zoo_infos:
                 zoo_id = zoo_info["ID"]
                 if zoo_id not in self.zoos: raise Exception(f"zoo ID not found: {zoo_id}")
@@ -28,16 +37,24 @@ class OpenManulDataService:
         self.manuls = {}
         
         filename = "/".join([path, "data", "individuals", "manul", "names.yaml"])
+        schema_f = "/".join([path, "schema", "individuals", "names.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             names = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=names, schema=schema)
             for name in names:
                 manul_id = name["ID"]
                 if manul_id in self.manuls: raise Exception(f"repeated manul ID: {manul_id}")
                 self.manuls[manul_id] = name
         
         filename = "/".join([path, "data", "individuals", "manul", "information.yaml"])
+        schema_f = "/".join([path, "schema", "individuals", "information.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             infos = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=infos, schema=schema)
             for info in infos:
                 manul_id = info["ID"]
                 if manul_id not in self.manuls: raise Exception(f"manul ID not found: {manul_id}")
@@ -47,8 +64,12 @@ class OpenManulDataService:
         self.image_credits = {}
         
         filename = "/".join([path, "data", "individuals", "manul", "image_credit.yaml"])
+        schema_f = "/".join([path, "schema", "individuals", "image_credit.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             images = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=images, schema=schema)
             for img in images:
                 image_id = img["ImgID"]
                 if image_id in self.image_credits: raise Exception(f"repeated image ID: {image_id}")
@@ -65,8 +86,12 @@ class OpenManulDataService:
         self.litters = {}
         
         filename = "/".join([path, "data", "individuals", "manul", "litters.yaml"])
+        schema_f = "/".join([path, "schema", "individuals", "litters.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             litters = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=litters, schema=schema)
             for litter in litters:
                 litter_id = litter["ID"]
                 mother_id = litter.get("mother")
@@ -86,8 +111,12 @@ class OpenManulDataService:
         self.former_ids_reversed = {}
         
         filename = "/".join([path, "data", "individuals", "manul", "former_id.yaml"])
+        schema_f = "/".join([path, "schema", "individuals", "former_id.schema.yaml"])
         with open(filename, encoding="utf8") as f:
             aliases = yaml.safe_load(f)
+            with open(schema_f, encoding="utf8") as sf:
+                schema = yaml.safe_load(sf)
+                validate(instance=aliases, schema=schema)
             for alias in aliases:
                 former_id = alias["alias"]
                 manul_id = alias["ID"]

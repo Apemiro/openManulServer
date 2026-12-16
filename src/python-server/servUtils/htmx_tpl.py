@@ -4,14 +4,17 @@ from html import escape
 
 regexpr_year = re.compile(r"^((~/)?)([0-9\.QS\?]+)((/?~)?)$")
 
-def __auto_lang(desc, lang):
+def __auto_lang(desc, lang, lang_order=None):
     if type(desc)==str:
         return(desc)
     elif type(desc)==dict:
         if lang in desc:
             return(desc[lang])
         else:
-            return(list(desc.values())[0])
+            if lang_order == None:
+                return(list(desc.values())[0])
+            else:
+                return([desc.get(l) for l in lang_order][0])
     else:
         raise Exception(f"language format error: dict or str expected but {type(desc)} found")
         
@@ -109,14 +112,14 @@ def fmt_info(indv, zoos, lang):
     if type(residents) == list:
         residents_ul = []
         for place in residents:
+            duration = __lifetime({"year_1": place.get("from",{}).get("date",""),"year_2": place.get("to",{}).get("date","")}, lang)
             if "nature" in place:
-                residents_ul.append(f"""<li><a class="info-nature"><span>{__auto_lang(place["nature"], lang)}</span><span>{place["time"]}</span></a></li>""")
+                residents_ul.append(f"""<li><a class="info-nature"><span>{__auto_lang(place["nature"], lang)}</span><span>{duration}</span></a></li>""")
             elif "zoo" in place:
                 zooID = place["zoo"]
                 if zooID not in zoos:
                     raise Exception(u"Zoo ID Not Found.")
                 zoo_name = __auto_lang(zoos[zooID]["name"], lang)
-                duration = __lifetime(dict(zip(["year_1", "year_2"], place["time"].split("-"))), lang)
                 residents_ul.append(f"""<li><a class="info-zoo"><span>{zoo_name}</span><span>{duration}</span></a></li>""") #zoos[zooID] needed
             else:
                 pass
@@ -274,7 +277,7 @@ def fmt_map(lang):
 def fmt_zoo_markers(zoos, lang):
     zoo_markers = []
     for zoo in zoos:
-        zoo_name = __auto_lang(zoo["name"], lang)
+        zoo_name = __auto_lang(zoo["name"], lang, zoo.get("lang_order"))
         zoo_lat = zoo.get("lat")
         zoo_lng = zoo.get("lng")
         zoo_id = zoo.get("ID")

@@ -67,27 +67,32 @@ def fmt_card(indv, tab, lang):
     """
     return(htmx)
 
-def fmt_gallery(img, lang):
-    htmx = f"""
-    <section class="card">
-        <a class="bm" name="{img["ImgID"]}" href="{img["link"]}">
-            <div class="card-inner">
-                <div class="card-face card-front">
-                    <img class="card-image" src="/image/manul/{img["ImgID"]}.png" alt="">
-                    <div class="card-overlay">
-                        <h2 class="card-title"></h2>
-                        <p class="card-description"></p>
+def fmt_gallery(images, lang):
+    sections = []
+    for img in images:
+        author = img.get("author", "")
+        date = __lifetime({"year_1": img.get("date", ""), "year_2":""}, lang).replace(" - ", "")
+        section = f"""
+        <section class="card">
+            <a class="bm" name="{img["ImgID"]}" href="{img["link"]}">
+                <div class="card-inner">
+                    <div class="card-face card-front">
+                        <img class="card-image" src="/image/manul/{img["ImgID"]}.png" alt="">
+                        <div class="card-overlay">
+                            <h2 class="card-title"></h2>
+                            <p class="card-description"></p>
+                        </div>
+                    </div>
+                    <div class="card-face card-back">
+                        <h2 class="card-title">{author}</h2>
+                        <p class="card-description">{date}</p>
                     </div>
                 </div>
-                <div class="card-face card-back">
-                    <h2 class="card-title">{img.get("author", "")}</h2>
-                    <p class="card-description">{img.get("date", "")}</p>
-                </div>
-            </div>
-        </a>
-    </section>
-    """
-    return(htmx)
+            </a>
+        </section>
+        """
+        sections.append(section)
+    return("\n".join(sections))
 
 
 
@@ -159,10 +164,10 @@ def fmt_info(indv, zoos, lang):
         <div class="info-detail">{__auto_lang(indv.get("info",{"_":""}), lang)}</div>
         </a>
         {residents_div}
-        <div class="info-relats" hx-get="/{lang}/tree/{indv["ID"]}" hx-trigger="load" hx-target="this">
-        </div>
-        <div class="info-gallery" hx-get="/{lang}/gallery?id={indv["ID"]}" hx-trigger="load" hx-target="this">
-        </div>
+		<span>亲缘：</span>
+        <div class="info-relats" hx-get="/{lang}/tree/{indv["ID"]}" hx-trigger="load" hx-target="this"></div>
+		<span>图集：</span>
+        <div class="info-gallery" hx-get="/{lang}/gallery?id={indv["ID"]}" hx-trigger="load" hx-target="this"></div>
         {links_div}
     </section>
     <a class="switch" title="Tree" onclick="location.replace(location.href.replace('view', 'tree'))"><i class="fa fa-sitemap"></i></a>

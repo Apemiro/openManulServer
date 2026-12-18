@@ -124,12 +124,7 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
             else:
                 print("gallery", "--no-id")
                 images = []
-            image_sections = []
-            for image in images:
-                image_section = hx.fmt_gallery(image, _lang)
-                image_sections.append(image_section)
-            html_snippet = "".join(image_sections)
-        
+            html_snippet = hx.fmt_gallery(images, _lang)
         elif _split_path[0] == "nav":
             nav_title = _split_path[1] if len(_split_path)>1 else "zoo"
             if nav_title == "manul":
@@ -235,7 +230,7 @@ class OpenManulHTTPRequestHandler(SimpleHTTPRequestHandler):
                 self.send_response(404)
             else:
                 print("otherwise", "page")
-                if re.search("""\.html?$""", _split_path[-1].lower()):
+                if re.search(r"""\.html?$""", _split_path[-1].lower()):
                     self.path = "/individuals.html"
                 super().do_GET()
                 return

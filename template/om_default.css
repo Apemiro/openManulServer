@@ -549,7 +549,8 @@ section.info .info-alias,
 section.info .info-residents,
 section.info .info-relats,
 section.info .info-gallery,
-section.info .info-links
+section.info .info-links,
+section.info > span
 {
     display: flex;
     align-items: flex-start;
@@ -557,6 +558,10 @@ section.info .info-links
     margin-bottom: 1em;
     font-size: 0.875em;
     line-height: 1.5;
+}
+section.info > span
+{
+	margin-bottom: 0;
 }
 section.info .info-relats
 {
@@ -566,11 +571,7 @@ section.info .info-relats
     border-radius: 1em;
     overflow: scroll;
 }
-section.info .info-alias > span,
-section.info .info-residents > span,
-section.info .info-relats > span,
-section.info .info-gallery > span,
-section.info .info-links > span
+section.info span
 {
     flex: 0 0 auto;
     font-weight: 700;

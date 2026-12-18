@@ -490,7 +490,7 @@ article:has(> div.treeview)
     margin: 0 0 5%;
     font-size: 1.125em;
     font-weight: 900;
-	margin-block-end: 0;
+    margin-block-end: 0;
 }
 .card-description
 {
@@ -561,7 +561,7 @@ section.info > span
 }
 section.info > span
 {
-	margin-bottom: 0;
+    margin-bottom: 0;
 }
 section.info .info-relats
 {
@@ -788,8 +788,21 @@ div.treeview svg path
 {
     fill: none;
     stroke: black;
-    stroke-width: 1;
+    stroke-width: 2;
     vector-effect: non-scaling-stroke;
+}
+section.info div.info-relats div.treeview svg path
+{
+    stroke-width: 1;
+}
+div.treeview p.empty
+{
+    display: block;
+    position: relative;
+    width: 100%;
+    text-align: center;
+    align-content: center;
+    padding-inline-start: 2em;
 }
 article a.switch
 {

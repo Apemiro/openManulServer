@@ -164,9 +164,9 @@ def fmt_info(indv, zoos, lang):
         <div class="info-detail">{__auto_lang(indv.get("info",{"_":""}), lang)}</div>
         </a>
         {residents_div}
-		<span>亲缘：</span>
+        <span>亲缘：</span>
         <div class="info-relats" hx-get="/{lang}/tree/{indv["ID"]}" hx-trigger="load" hx-target="this"></div>
-		<span>图集：</span>
+        <span>图集：</span>
         <div class="info-gallery" hx-get="/{lang}/gallery?id={indv["ID"]}" hx-trigger="load" hx-target="this"></div>
         {links_div}
     </section>
@@ -187,6 +187,16 @@ def fmt_tree(nodes, links, manuls, lang):
         section = fmt_card(indv, "tree", lang)
         section = section.replace("""<section class="card">""", f"""<section class="card" style="--x:{x};--y:{y};">""")
         sections.append(section)
+    
+    if len(sections)<=1:
+        htmx = """
+        <div class="treeview" style="--ncol:1;--nrow:1;">
+        <p class="empty">No relations in openManul Dataset yet.</p>
+        </div>
+        </div>
+        <a class="switch" title="View" onclick="location.replace(location.href.replace('tree', 'view'))"><i class="fa fa-id-card"></i></a>
+        """
+        return(htmx)
     section_doms = "\n".join(sections)
     
     paths = []

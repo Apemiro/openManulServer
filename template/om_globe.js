@@ -188,8 +188,8 @@ function run_globe() {
         // 标准拖拽手感：
         // 鼠标向右拉，球体被向右拨动（所以经度逆向旋转）
         // 鼠标向下拉，球体向下转（纬度正向旋转）
-        rotY += dx * 0.01 / scale**0.5 / 4.0;
-        rotX += dy * 0.01 / scale**0.5 / 4.0;
+        rotY += dx * 0.0015 * (3.0 - scale);
+        rotX += dy * 0.0015 * (3.0 - scale);
         
         // 限制纬度，防止翻转到极点
         rotX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, rotX));
